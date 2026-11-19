@@ -6,6 +6,8 @@ from src.utility.read_file_lib import read_file
 from src.utility.read_db_lib import read_db
 from src.utility.report_lib import generate_summary,generate_html_report
 import subprocess
+import sys
+from pathlib import Path
 @pytest.fixture(scope="module")
 def read_config(request):
     dir_path = request.node.fspath.dirname
@@ -94,10 +96,51 @@ def read_data( read_config, spark_session):
     print("target_config", target_config)
 
     if source_config['type'] == 'database':
-        if source_config['transformation'][1].lower() == 'python' and source_config['transformation'][0].lower() == 'y':
-            python_file_path = dir_path + '\\transformation_query.py'
-            print("python file name", python_file_path)
-            subprocess.run(["python", python_file_path])
+
+        if (
+                source_config["transformation"][1].lower() == "python"
+                and source_config["transformation"][0].lower() == "y"
+        ):
+            python_file_path = os.path.join(
+                dir_path,
+                "transformation_query.py"
+            )
+
+            print("Python file name:", python_file_path)
+
+            # Project root
+            project_root = os.path.dirname(
+                os.path.dirname(os.path.abspath(__file__))
+            )
+
+            # Configure child process environment
+            env = os.environ.copy()
+
+            env["PYTHONPATH"] = os.pathsep.join(
+                filter(
+                    None,
+                    [
+                        project_root,
+                        env.get("PYTHONPATH", "")
+                    ]
+                )
+            )
+
+            # Execute transformation
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    python_file_path
+                ],
+                cwd=project_root,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=True
+            )
+
+            print("Transformation Output:")
+            print(result.stdout)
 
         source = read_db(spark=spark,
                          config=source_config,
