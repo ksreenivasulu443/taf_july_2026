@@ -1,10 +1,10 @@
-source:
+source_config:
   type: "database"
   transformation : ["Y","python"]
-  table: "[silver].[Customer_Current_expected]"
+  table: "[silver].[Customer_Clean_expectd]"
   env: "qa"
   exclude_cols: ['SourceFileName','InsertDate','UpdateDate']
-target:
+target_config:
   type: "database"
   transformation : ["N","NA"]
   table: "[silver].[Customer_Current]"

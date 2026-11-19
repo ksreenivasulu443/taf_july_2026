@@ -27,5 +27,7 @@ def read_file(spark, file_type, file_path, file_config,dir_path):
         df = spark.read.csv(file_path, header=True, inferSchema=True)
     elif file_type == "xml":
         df = spark.read.format('xml').load(file_path)
+    elif file_type == "hql":
+        pass
 
     return df

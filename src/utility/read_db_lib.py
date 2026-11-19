@@ -28,4 +28,22 @@ def read_db(spark,config, dir_path):
     return df
 
 
+def read_table(spark,table):
+    df = spark.read.format("jdbc") \
+            .option("url",os.getenv("URL")) \
+            .option("user", os.getenv("USER_NAME")) \
+            .option("password", os.getenv("DB_PASSWORD")) \
+            .option("dbtable", table) \
+            .option("driver", os.getenv("DRIVER_CLASS")) \
+            .load()
 
+    return df
+
+def df_write(df, expected_table):
+    jdbc_properties = {
+        "user": os.getenv("USER_NAME"),
+        "password": os.getenv("DB_PASSWORD"),
+        "driver": os.getenv("DRIVER_CLASS")
+    }
+
+    df.write.jdbc(url=os.getenv("URL"), table=expected_table, mode="overwrite", properties=jdbc_properties)

@@ -1,14 +1,6 @@
-from pyspark.sql import SparkSession
+import subprocess
+print("hi this is main.py before sub process")
+subprocess.run(['python', r'C:\Users\Haritha\PycharmProjects\taf_july_2026\one_file.py'])
 
-# Create SparkSession
-spark = SparkSession.builder \
-      .master("local[1]") \
-      .appName("etl automation framework") \
-      .getOrCreate()
-
-dataList = [("Java", 20000), ("Python", 100000), ("Scala", 3000)]
-df=spark.createDataFrame(dataList, schema=['Language','fee'])
-
-df.show()
-
+print("hi this is main.py after sub process")
 
