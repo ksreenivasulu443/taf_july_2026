@@ -97,41 +97,15 @@ def read_data( read_config, spark_session):
 
     if source_config['type'] == 'database':
 
-        if (
-                source_config["transformation"][1].lower() == "python"
-                and source_config["transformation"][0].lower() == "y"
-        ):
-            python_file_path = os.path.join(
-                dir_path,
-                "transformation_query.py"
-            )
-
+        if (source_config["transformation"][1].lower() == "python" and source_config["transformation"][0].lower() == "y"):
+            python_file_path = os.path.join( dir_path,"transformation_query.py")
             print("Python file name:", python_file_path)
-
-            # Project root
-            project_root = os.path.dirname(
-                os.path.dirname(os.path.abspath(__file__))
-            )
-
-            # Configure child process environment
+            project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             env = os.environ.copy()
+            env["PYTHONPATH"] = os.pathsep.join(filter(None,[project_root,env.get("PYTHONPATH", "")]))
 
-            env["PYTHONPATH"] = os.pathsep.join(
-                filter(
-                    None,
-                    [
-                        project_root,
-                        env.get("PYTHONPATH", "")
-                    ]
-                )
-            )
-
-            # Execute transformation
             result = subprocess.run(
-                [
-                    sys.executable,
-                    python_file_path
-                ],
+                [sys.executable,python_file_path],
                 cwd=project_root,
                 env=env,
                 capture_output=True,
